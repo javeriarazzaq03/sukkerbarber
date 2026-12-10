@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Business details live only in `src/lib/business.ts` and opening hours in `src/lib/hours.ts`; pages and structured data read from them. Why: one edit updates header, footer, map and schema.
+- All visible copy lives in `src/lib/i18n.ts` with one entry per language; the language is the `lang` search param on `/`. Why: keeps the three languages in step and shareable by link.
+- The map loads Google Maps JavaScript in `src/components/ShopMap.tsx` from stored coordinates; never geocode on page view.
