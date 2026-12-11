@@ -119,7 +119,7 @@
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.765 0.139 91);
   --gradient-gold: linear-gradient(135deg, var(--primary-glow), var(--primary) 45%, var(--primary-deep));
-  --shadow-gold: 0 18px 50px -18px color-mix(in oklab, var(--primary) 55%, transparent);
+  --shadow-gold: 0 14px 36px -20px color-mix(in oklab, var(--primary) 45%, transparent);
 }
 
 @layer base {
@@ -148,6 +148,22 @@ html {
   padding: 7px;
   background: var(--gradient-gold);
   box-shadow: var(--shadow-gold), inset 0 0 0 1px oklch(0 0 0 / 30%);
+}
+
+/* Soft gold wash behind the top of the page, on the photo side */
+@utility hero-glow {
+  background: radial-gradient(
+    55% 70% at 85% 0%,
+    color-mix(in oklab, var(--primary) 11%, transparent),
+    transparent 70%
+  );
+  [dir="rtl"] & {
+    background: radial-gradient(
+      55% 70% at 15% 0%,
+      color-mix(in oklab, var(--primary) 11%, transparent),
+      transparent 70%
+    );
+  }
 }
 
 @utility text-gold {

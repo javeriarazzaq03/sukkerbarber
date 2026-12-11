@@ -1,3 +1,4 @@
+import { MapPin } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { BUSINESS, DIRECTIONS_URL } from "@/lib/business";
@@ -13,6 +14,7 @@ declare global {
   interface Window {
     google?: MapsApi;
     __sukkerMapInit?: () => void;
+    gm_authFailure?: () => void;
   }
 }
 
@@ -25,7 +27,13 @@ const DARK_STYLE = [
   { featureType: "poi", stylers: [{ visibility: "off" }] },
 ];
 
-export function ShopMap({ fallbackLabel }: { fallbackLabel: string }) {
+export function ShopMap({
+  fallbackLabel,
+  className = "h-[380px]",
+}: {
+  fallbackLabel: string;
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
 
@@ -59,6 +67,8 @@ export function ShopMap({ fallbackLabel }: { fallbackLabel: string }) {
       return;
     }
     window.__sukkerMapInit = init;
+    // Google calls this when the key is refused; show the directions link instead of its error box.
+    window.gm_authFailure = () => setFailed(true);
     if (!document.getElementById("google-maps-js")) {
       const script = document.createElement("script");
       script.id = "google-maps-js";
@@ -71,12 +81,15 @@ export function ShopMap({ fallbackLabel }: { fallbackLabel: string }) {
 
   if (failed) {
     return (
-      <div className="flex h-[380px] items-center justify-center rounded-2xl border border-border bg-card p-6 text-center">
+      <div
+        className={`flex flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-card p-6 text-center ${className}`}
+      >
+        <MapPin className="size-7 text-primary" aria-hidden="true" />
         <a
           href={DIRECTIONS_URL}
           target="_blank"
           rel="noreferrer"
-          className="text-primary underline"
+          className="text-sm font-semibold text-primary underline underline-offset-4"
         >
           {fallbackLabel}
         </a>
@@ -89,7 +102,7 @@ export function ShopMap({ fallbackLabel }: { fallbackLabel: string }) {
       ref={ref}
       role="region"
       aria-label={`${BUSINESS.name} map`}
-      className="h-[380px] w-full overflow-hidden rounded-2xl border border-border bg-card"
+      className={`w-full overflow-hidden rounded-2xl border border-border bg-card ${className}`}
     />
   );
 }

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Accessibility,
+  AtSign,
   Baby,
   CalendarCheck,
   Cat,
@@ -19,7 +20,7 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import cutImg from "@/assets/sukker-cut.jpg.asset.json";
 import interiorImg from "@/assets/sukker-interior.jpg.asset.json";
@@ -102,23 +103,47 @@ const HOURS_ROWS: { label: number; day: number; covers: number[] }[] = [
 const AMENITY_ICONS: LucideIcon[] = [DoorOpen, CalendarCheck, Accessibility, Toilet, Baby, Users];
 const POINT_ICONS: LucideIcon[] = [Scissors, Languages, Wallet, Cat];
 
+const WRAP = "mx-auto w-full max-w-6xl px-5 sm:px-8";
+const CARD = "rounded-2xl border border-border bg-card p-6";
+
 function Stars() {
   return (
     <span className="flex gap-0.5 text-primary" aria-hidden="true">
       {[0, 1, 2, 3, 4].map((i) => (
-        <Star key={i} className="size-4 fill-current" />
+        <Star key={i} className="size-3.5 fill-current" />
       ))}
     </span>
   );
 }
 
-function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
+// Small gold label used above headings and inside cards. Letter-spacing is dropped
+// for Arabic, where it breaks the joined script.
+function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <p
+      className={`text-xs font-semibold tracking-[0.2em] text-primary uppercase rtl:text-sm rtl:tracking-normal ${className ?? ""}`}
+    >
+      {children}
+    </p>
+  );
+}
+
+function SectionHeading({
+  eyebrow,
+  title,
+  intro,
+}: {
+  eyebrow: string;
+  title: string;
+  intro?: string;
+}) {
   return (
     <div className="max-w-2xl">
-      <p className="text-xs font-semibold tracking-[0.25em] text-primary uppercase">{eyebrow}</p>
-      <h2 className="mt-3 text-3xl leading-tight font-extrabold text-balance sm:text-4xl">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className="mt-3 text-[1.75rem] leading-tight font-bold tracking-tight text-balance sm:text-4xl rtl:leading-snug rtl:tracking-normal">
         {title}
       </h2>
+      {intro && <p className="mt-4 leading-7 text-muted-foreground">{intro}</p>}
     </div>
   );
 }
@@ -175,6 +200,9 @@ function Index() {
       : t.hero.closedOpens(formatTime(status.opensAt, twelveHour))
     : t.hero.openLate;
 
+  // The headline reads "<what we do> — <the hook>"; the hook gets its own gold line.
+  const [headline, hook] = t.hero.title.split(" — ");
+
   const navLinks = [
     { href: "#services", label: t.nav.services },
     { href: "#about", label: t.nav.about },
@@ -189,11 +217,11 @@ function Index() {
   ];
 
   const gallery = [
-    { src: mirrorImg.url, caption: t.gallery.captions.mirror, ratio: "aspect-[3/5]" },
-    { src: cutImg.url, caption: t.gallery.captions.cut, ratio: "aspect-[4/5]" },
-    { src: interiorImg.url, caption: t.gallery.captions.interior, ratio: "aspect-[3/5]" },
-    { src: teamImg.url, caption: t.gallery.captions.team, ratio: "aspect-[3/5]" },
-    { src: storefrontImg.url, caption: t.gallery.captions.storefront, ratio: "aspect-[4/5]" },
+    { src: mirrorImg.url, caption: t.gallery.captions.mirror },
+    { src: cutImg.url, caption: t.gallery.captions.cut },
+    { src: interiorImg.url, caption: t.gallery.captions.interior },
+    { src: teamImg.url, caption: t.gallery.captions.team },
+    { src: storefrontImg.url, caption: t.gallery.captions.storefront },
   ];
 
   return (
@@ -203,24 +231,29 @@ function Index() {
       className="min-h-screen bg-background text-foreground"
     >
       {/* Header */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md">
-        <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 sm:px-6">
-          <div className="flex min-w-0 items-center gap-8">
-            <a href="#top" className="flex min-w-0 items-center gap-2.5">
-              <img src="/favicon.svg" alt="" width={32} height={32} className="size-8 shrink-0" />
-              <span className="truncate text-base font-extrabold tracking-[0.18em] uppercase">
+      <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+        <div
+          className={`${WRAP} grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3`}
+        >
+          <div className="flex min-w-0 items-center gap-10">
+            <a href="#top" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+              <img src="/favicon.svg" alt="" width={28} height={28} className="size-7 shrink-0" />
+              <span
+                className="truncate text-xs font-bold tracking-[0.1em] uppercase sm:text-[0.95rem] sm:tracking-[0.16em]"
+                dir="ltr"
+              >
                 <span className="text-gold">Sukker</span> Barber
               </span>
             </a>
-            <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground lg:flex">
+            <nav className="hidden items-center gap-7 text-sm font-medium text-muted-foreground lg:flex">
               {navLinks.map((l) => (
-                <a key={l.href} href={l.href} className="transition-colors hover:text-primary">
+                <a key={l.href} href={l.href} className="transition-colors hover:text-foreground">
                   {l.label}
                 </a>
               ))}
             </nav>
           </div>
-          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <div
               className="flex items-center rounded-full border border-border p-0.5 text-xs font-semibold"
               role="group"
@@ -233,7 +266,7 @@ function Index() {
                   search={l.code === "en" ? {} : { lang: l.code }}
                   resetScroll={false}
                   aria-current={l.code === lang ? "true" : undefined}
-                  className={`rounded-full px-2.5 py-1.5 transition-colors ${
+                  className={`rounded-full px-2 py-1.5 transition-colors sm:px-2.5 ${
                     l.code === lang
                       ? "bg-primary text-primary-foreground"
                       : "text-muted-foreground hover:text-foreground"
@@ -243,10 +276,9 @@ function Index() {
                 </Link>
               ))}
             </div>
-            <Button asChild className="rounded-full font-bold">
-              <a href={bookUrl} target="_blank" rel="noreferrer">
+            <Button asChild className="h-9 rounded-full px-3 font-semibold sm:px-4">
+              <a href={bookUrl} target="_blank" rel="noreferrer" aria-label={t.book}>
                 <MessageCircle />
-                <span className="sm:hidden">{t.bookShort}</span>
                 <span className="hidden sm:inline">{t.book}</span>
               </a>
             </Button>
@@ -256,49 +288,26 @@ function Index() {
 
       <main id="top">
         {/* Hero */}
-        <section className="relative overflow-hidden">
+        <section className="hero-glow">
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-40 end-[-10%] size-[520px] rounded-full bg-primary/15 blur-3xl"
-          />
-          <div className="relative mx-auto grid max-w-6xl gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-center lg:py-24">
+            className={`${WRAP} grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:py-24`}
+          >
             <div>
-              <p className="text-xs font-semibold tracking-[0.25em] text-primary uppercase">
-                {t.hero.eyebrow}
-              </p>
-              <h1 className="mt-5 text-4xl leading-[1.12] font-extrabold text-balance sm:text-5xl lg:text-[3.4rem]">
-                {t.hero.title}
+              <Eyebrow>{t.hero.eyebrow}</Eyebrow>
+              <h1 className="mt-4 text-[2rem] leading-[1.15] font-bold tracking-tight text-balance sm:text-[2.75rem] lg:text-5xl rtl:leading-[1.4] rtl:tracking-normal">
+                {headline}
+                {hook && (
+                  <span className="text-gold mt-3 block w-fit text-xl leading-snug font-semibold tracking-normal sm:text-2xl">
+                    {hook}
+                  </span>
+                )}
               </h1>
-              <p className="mt-6 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+              <p className="mt-5 max-w-xl leading-7 text-muted-foreground sm:text-lg sm:leading-8">
                 {t.hero.sub}
               </p>
 
-              <div className="mt-7 flex flex-wrap gap-3 text-sm">
-                <a
-                  href={REVIEWS_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex items-center gap-2 rounded-full border border-primary/40 bg-card px-4 py-2 font-semibold"
-                >
-                  <span className="text-primary">5.0</span>
-                  <Stars />
-                  <span className="text-muted-foreground">({t.hero.reviews})</span>
-                </a>
-                <span
-                  className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 font-semibold"
-                  data-testid="open-status"
-                >
-                  <span
-                    className={`size-2 rounded-full ${
-                      status && !status.isOpen ? "bg-destructive" : "bg-success"
-                    }`}
-                  />
-                  {statusLabel}
-                </span>
-              </div>
-
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg" className="h-13 rounded-full px-8 text-base font-bold">
+                <Button asChild size="lg" className="h-12 rounded-full px-7 text-base font-semibold">
                   <a href={bookUrl} target="_blank" rel="noreferrer">
                     <MessageCircle />
                     {t.book}
@@ -308,7 +317,7 @@ function Index() {
                   asChild
                   size="lg"
                   variant="outline"
-                  className="h-13 rounded-full px-8 text-base font-bold"
+                  className="h-12 rounded-full px-7 text-base font-semibold"
                 >
                   <a href={DIRECTIONS_URL} target="_blank" rel="noreferrer">
                     <Navigation />
@@ -316,81 +325,95 @@ function Index() {
                   </a>
                 </Button>
               </div>
-              <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-                <MapPin className="size-4 shrink-0 text-primary" />
-                {t.hero.walk}
-              </p>
+
+              <ul className="mt-8 flex flex-col gap-3 border-t border-border pt-6 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+                <li>
+                  <a
+                    href={REVIEWS_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center gap-2 hover:text-primary"
+                  >
+                    <span className="font-semibold text-primary">5.0</span>
+                    <Stars />
+                    <span className="text-muted-foreground">{t.hero.reviews}</span>
+                  </a>
+                </li>
+                <li className="flex items-center gap-2 font-medium" data-testid="open-status">
+                  <span
+                    className={`size-2 shrink-0 rounded-full ${
+                      status && !status.isOpen ? "bg-destructive" : "bg-success"
+                    }`}
+                  />
+                  {statusLabel}
+                </li>
+                <li className="flex items-center gap-2 text-muted-foreground">
+                  <MapPin className="size-4 shrink-0 text-primary" />
+                  {t.hero.walk}
+                </li>
+              </ul>
             </div>
 
             {/* Mirrors */}
             <div
-              className="mx-auto flex w-full max-w-md items-center justify-center gap-4 sm:gap-5"
+              className="mx-auto flex w-full max-w-sm items-center justify-center gap-4 lg:max-w-md lg:gap-5"
               dir="ltr"
             >
-              <Mirror
-                src={interiorImg.url}
-                alt={t.gallery.captions.interior}
-                className="w-[30%] translate-y-8"
-              />
+              <Mirror src={interiorImg.url} alt={t.gallery.captions.interior} className="w-[29%]" />
               <Mirror
                 src={mirrorImg.url}
                 alt={t.gallery.captions.mirror}
-                className="w-[40%]"
+                className="w-[42%]"
                 priority
               />
-              <Mirror
-                src={teamImg.url}
-                alt={t.gallery.captions.team}
-                className="w-[30%] -translate-y-8"
-              />
+              <Mirror src={teamImg.url} alt={t.gallery.captions.team} className="w-[29%]" />
             </div>
           </div>
         </section>
 
         {/* Services */}
         <section id="services" className="border-t border-border bg-card/40">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
-            <SectionHeading eyebrow={t.services.eyebrow} title={t.services.title} />
-            <p className="mt-4 max-w-2xl text-muted-foreground">{t.services.intro}</p>
+          <div className={`${WRAP} py-16 lg:py-24`}>
+            <SectionHeading
+              eyebrow={t.services.eyebrow}
+              title={t.services.title}
+              intro={t.services.intro}
+            />
 
-            <div className="mt-12 space-y-12">
+            <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-3">
               {SERVICE_GROUPS.map((group) => (
                 <div key={group.key}>
-                  <h3 className="flex items-center gap-4 text-sm font-bold tracking-[0.2em] text-primary uppercase">
+                  <h3 className="border-b border-primary/40 pb-3 text-xs font-semibold tracking-[0.2em] text-primary uppercase rtl:text-sm rtl:tracking-normal">
                     {t.services.groups[group.key]}
-                    <span className="h-px flex-1 bg-border" />
                   </h3>
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <ul className="divide-y divide-border">
                     {group.ids.map((id) => {
                       const item = t.services.items[id];
                       return (
-                        <article
+                        <li
                           key={id}
-                          className="flex flex-col rounded-2xl border border-border bg-card p-6 transition-colors hover:border-primary/50"
+                          className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:justify-between sm:gap-8 lg:flex-col lg:items-start lg:gap-3"
                         >
-                          <h4 className="text-lg font-bold">{item.name}</h4>
-                          <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-                            {item.desc}
-                          </p>
-                          <Button
-                            asChild
-                            variant="outline"
-                            className="mt-5 rounded-full border-primary/50 font-semibold text-primary hover:text-primary"
+                          <div className="min-w-0">
+                            <h4 className="text-base font-semibold">{item.name}</h4>
+                            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
+                              {item.desc}
+                            </p>
+                          </div>
+                          <a
+                            href={whatsappLink(t.serviceMessage(item.name))}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${t.services.cta}: ${item.name}`}
+                            className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
                           >
-                            <a
-                              href={whatsappLink(t.serviceMessage(item.name))}
-                              target="_blank"
-                              rel="noreferrer"
-                              aria-label={`${t.services.cta}: ${item.name}`}
-                            >
-                              <MessageCircle />
-                              {t.services.cta}
-                            </a>
-                          </Button>
-                        </article>
+                            <MessageCircle className="size-4" />
+                            {t.services.cta}
+                          </a>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
                 </div>
               ))}
             </div>
@@ -399,27 +422,26 @@ function Index() {
 
         {/* About */}
         <section id="about" className="border-t border-border">
-          <div className="mx-auto grid max-w-6xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:items-center lg:py-24">
-            <div className="mx-auto w-full max-w-[230px]">
+          <div
+            className={`${WRAP} grid gap-10 py-16 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16 lg:py-24`}
+          >
+            <div className="mx-auto w-full max-w-[200px] lg:max-w-[240px]">
               <Mirror src={teamImg.url} alt={t.gallery.captions.team} />
             </div>
             <div>
               <SectionHeading eyebrow={t.about.eyebrow} title={t.about.title} />
-              <p className="mt-6 leading-relaxed text-muted-foreground">{t.about.body}</p>
-              <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              <p className="mt-5 max-w-2xl leading-7 text-muted-foreground">{t.about.body}</p>
+              <ul className="mt-8 grid gap-x-8 gap-y-6 border-t border-border pt-8 sm:grid-cols-2">
                 {t.about.points.map((p, i) => {
                   const Icon = POINT_ICONS[i] ?? Scissors;
                   return (
-                    <li
-                      key={p.title}
-                      className="flex gap-4 rounded-2xl border border-border bg-card p-5"
-                    >
-                      <span className="bg-gold flex size-10 shrink-0 items-center justify-center rounded-full text-primary-foreground">
-                        <Icon className="size-5" />
+                    <li key={p.title} className="flex gap-4">
+                      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/40 text-primary">
+                        <Icon className="size-[18px]" />
                       </span>
                       <div className="min-w-0">
-                        <p className="font-bold">{p.title}</p>
-                        <p className="mt-1 text-sm text-muted-foreground">{p.text}</p>
+                        <p className="font-semibold">{p.title}</p>
+                        <p className="mt-1 text-sm leading-6 text-muted-foreground">{p.text}</p>
                       </div>
                     </li>
                   );
@@ -431,19 +453,22 @@ function Index() {
 
         {/* Gallery & reviews */}
         <section id="gallery" className="border-t border-border bg-card/40">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+          <div className={`${WRAP} py-16 lg:py-24`}>
             <SectionHeading eyebrow={t.gallery.eyebrow} title={t.gallery.title} />
-            <ul className="mt-10 grid grid-cols-2 items-end gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <ul className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 sm:scroll-px-8 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
               {gallery.map((g) => (
-                <li key={g.src} className="mx-auto w-full max-w-[200px]">
-                  <figure className="rounded-2xl border border-primary/30 bg-card p-2">
+                <li
+                  key={g.src}
+                  className="w-[46%] max-w-[210px] shrink-0 snap-start sm:w-[30%] lg:w-auto lg:max-w-none"
+                >
+                  <figure>
                     <img
                       src={g.src}
                       alt={g.caption}
                       loading="lazy"
-                      className={`${g.ratio} w-full rounded-xl object-cover`}
+                      className="aspect-[3/4] w-full rounded-xl border border-border object-cover"
                     />
-                    <figcaption className="px-1 pt-2.5 pb-1 text-center text-xs font-medium text-muted-foreground">
+                    <figcaption className="mt-3 text-sm text-muted-foreground">
                       {g.caption}
                     </figcaption>
                   </figure>
@@ -451,38 +476,40 @@ function Index() {
               ))}
             </ul>
 
-            <div className="mt-16 flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h3 className="text-2xl font-extrabold">{t.gallery.reviewsTitle}</h3>
-                <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                  <span className="font-bold text-primary">5.0</span>
+            <div className="mt-16 border-t border-border pt-12 sm:flex sm:items-end sm:justify-between sm:gap-6">
+              <div className="min-w-0">
+                <h3 className="text-2xl font-bold tracking-tight rtl:tracking-normal">
+                  {t.gallery.reviewsTitle}
+                </h3>
+                <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                  <span className="font-semibold text-primary">5.0</span>
                   <Stars />
-                  <span>
-                    ({t.hero.reviews}) · {t.gallery.reviewsNote}
-                  </span>
+                  <span>{t.hero.reviews}</span>
                 </p>
+                <p className="mt-1 text-sm text-muted-foreground">{t.gallery.reviewsNote}</p>
               </div>
               <a
                 href={REVIEWS_URL}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm font-semibold text-primary underline underline-offset-4"
+                className="mt-4 inline-block shrink-0 text-sm font-semibold text-primary underline underline-offset-4 sm:mt-0"
               >
                 {t.gallery.reviewsCta}
               </a>
             </div>
-            <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-8 gap-5 md:columns-2 lg:columns-3">
               {REVIEWS.map((r) => (
-                <li
-                  key={r.name}
-                  className="flex flex-col rounded-2xl border border-border bg-card p-6"
-                >
-                  <Quote className="size-6 text-primary" aria-hidden="true" />
-                  <blockquote dir="ltr" lang="en" className="mt-3 flex-1 text-sm leading-relaxed whitespace-pre-line">
+                <li key={r.name} className={`${CARD} mb-5 break-inside-avoid`}>
+                  <Quote className="size-5 text-primary" aria-hidden="true" />
+                  <blockquote
+                    dir="ltr"
+                    lang="en"
+                    className="mt-3 text-[0.95rem] leading-7 whitespace-pre-line"
+                  >
                     {r.text}
                   </blockquote>
                   <p className="mt-5 flex items-center justify-between gap-3 border-t border-border pt-4 text-sm">
-                    <span className="min-w-0 truncate font-bold" dir="ltr">
+                    <span className="min-w-0 truncate font-semibold" dir="ltr">
                       {r.name}
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">
@@ -497,20 +524,24 @@ function Index() {
 
         {/* Visit */}
         <section id="visit" className="border-t border-border">
-          <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-24">
+          <div className={`${WRAP} py-16 lg:py-24`}>
             <SectionHeading eyebrow={t.visit.eyebrow} title={t.visit.title} />
-            <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-              <div className="space-y-6">
-                <ShopMap fallbackLabel={t.visit.mapFallback} />
-                <div className="rounded-2xl border border-border bg-card p-6">
-                  <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase">
-                    {t.visit.addressLabel}
-                  </p>
-                  <address className="mt-3 font-semibold not-italic" dir="ltr">
-                    {BUSINESS.address}
-                  </address>
-                  <p className="mt-2 text-sm text-muted-foreground">{t.visit.landmark}</p>
-                  <Button asChild variant="outline" className="mt-5 rounded-full font-semibold">
+            <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+              <div className="flex flex-col gap-6">
+                <ShopMap fallbackLabel={t.visit.mapFallback} className="min-h-[320px] flex-1" />
+                <div className={`${CARD} sm:flex sm:items-center sm:justify-between sm:gap-6`}>
+                  <div className="min-w-0">
+                    <Eyebrow>{t.visit.addressLabel}</Eyebrow>
+                    <address className="mt-3 leading-6 font-semibold not-italic" dir="ltr">
+                      {BUSINESS.address}
+                    </address>
+                    <p className="mt-1.5 text-sm text-muted-foreground">{t.visit.landmark}</p>
+                  </div>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="mt-5 shrink-0 rounded-full font-semibold sm:mt-0"
+                  >
                     <a href={DIRECTIONS_URL} target="_blank" rel="noreferrer">
                       <Navigation />
                       {t.directions}
@@ -519,30 +550,30 @@ function Index() {
                 </div>
               </div>
 
-              <div className="space-y-6">
-                <div className="rounded-2xl border border-border bg-card p-6">
-                  <p className="flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-primary uppercase">
+              <div className="flex flex-col gap-6">
+                <div className={CARD}>
+                  <Eyebrow className="flex items-center gap-2">
                     <Clock className="size-4" />
                     {t.visit.hoursLabel}
-                  </p>
-                  <dl className="mt-4 divide-y divide-border text-sm">
+                  </Eyebrow>
+                  <dl className="mt-3 divide-y divide-border text-sm">
                     {HOURS_ROWS.map((row) => {
                       const hours = WEEK[row.day] ?? WEEK[0];
                       const isToday = status ? row.covers.includes(status.day) : false;
                       return (
                         <div
                           key={row.label}
-                          className={`flex items-center justify-between gap-4 py-3 ${isToday ? "font-bold text-primary" : ""}`}
+                          className={`flex items-center justify-between gap-4 py-3 last:pb-0 ${isToday ? "font-semibold text-primary" : ""}`}
                         >
-                          <dt className="flex items-center gap-2">
+                          <dt className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             {t.visit.days[row.label]}
                             {isToday && (
-                              <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] text-primary-foreground uppercase">
+                              <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] leading-4 text-primary-foreground uppercase">
                                 {t.visit.today}
                               </span>
                             )}
                           </dt>
-                          <dd dir="ltr" className="shrink-0 tabular-nums">
+                          <dd dir="ltr" className="shrink-0 whitespace-nowrap tabular-nums">
                             {formatTime(hours.open, twelveHour)} –{" "}
                             {formatTime(hours.close, twelveHour)}
                           </dd>
@@ -552,11 +583,9 @@ function Index() {
                   </dl>
                 </div>
 
-                <div className="rounded-2xl border border-border bg-card p-6">
-                  <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase">
-                    {t.visit.contactLabel}
-                  </p>
-                  <ul className="mt-4 space-y-3 text-sm font-semibold">
+                <div className={`${CARD} flex-1`}>
+                  <Eyebrow>{t.visit.contactLabel}</Eyebrow>
+                  <ul className="mt-4 space-y-3.5 text-sm font-medium">
                     <li>
                       <a
                         href={bookUrl}
@@ -586,67 +615,66 @@ function Index() {
                         rel="noreferrer"
                         className="flex items-center gap-3 hover:text-primary"
                       >
-                        <span className="w-4 shrink-0 text-center text-primary">@</span>
+                        <AtSign className="size-4 shrink-0 text-primary" />
                         <span dir="ltr">Instagram · {BUSINESS.instagramHandle}</span>
                       </a>
                     </li>
                   </ul>
                 </div>
-
-                <div className="rounded-2xl border border-border bg-card p-6">
-                  <p className="text-xs font-bold tracking-[0.2em] text-primary uppercase">
-                    {t.visit.goodToKnow}
-                  </p>
-                  <ul className="mt-4 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
-                    {t.visit.amenities.map((a, i) => {
-                      const Icon = AMENITY_ICONS[i] ?? DoorOpen;
-                      return (
-                        <li key={a} className="flex items-start gap-3">
-                          <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
-                          <span className="min-w-0">{a}</span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
               </div>
+            </div>
+
+            <div className={`${CARD} mt-6`}>
+              <Eyebrow>{t.visit.goodToKnow}</Eyebrow>
+              <ul className="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                {t.visit.amenities.map((a, i) => {
+                  const Icon = AMENITY_ICONS[i] ?? DoorOpen;
+                  return (
+                    <li key={a} className="flex items-start gap-3">
+                      <Icon className="mt-0.5 size-4 shrink-0 text-primary" />
+                      <span className="min-w-0">{a}</span>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-border bg-card/40">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:px-6 md:flex-row md:items-center md:justify-between">
-          <div>
-            <p className="text-base font-extrabold tracking-[0.18em] uppercase">
-              <span className="text-gold">Sukker</span> Barber
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground" dir="auto">
-              {BUSINESS.nameAr} · {BUSINESS.nameTr}
-            </p>
-            <p className="mt-3 max-w-md text-sm text-muted-foreground">{t.footer.tagline}</p>
+        <div className={`${WRAP} py-10`}>
+          <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+            <div>
+              <p className="text-sm font-bold tracking-[0.16em] uppercase" dir="ltr">
+                <span className="text-gold">Sukker</span> Barber
+              </p>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">
+                {t.footer.tagline}
+              </p>
+            </div>
+            <div className="text-sm leading-6 text-muted-foreground md:max-w-sm md:text-end">
+              <p dir="ltr">{BUSINESS.address}</p>
+              <p className="mt-1">
+                <a href={`tel:${BUSINESS.phoneE164}`} dir="ltr" className="hover:text-primary">
+                  {BUSINESS.phoneDisplay}
+                </a>
+                {" · "}
+                <a
+                  href={BUSINESS.instagramUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  dir="ltr"
+                  className="hover:text-primary"
+                >
+                  {BUSINESS.instagramHandle}
+                </a>
+              </p>
+            </div>
           </div>
-          <div className="text-sm text-muted-foreground md:text-end">
-            <p dir="ltr">{BUSINESS.address}</p>
-            <p className="mt-1">
-              <a href={`tel:${BUSINESS.phoneE164}`} dir="ltr" className="hover:text-primary">
-                {BUSINESS.phoneDisplay}
-              </a>
-              {" · "}
-              <a
-                href={BUSINESS.instagramUrl}
-                target="_blank"
-                rel="noreferrer"
-                dir="ltr"
-                className="hover:text-primary"
-              >
-                {BUSINESS.instagramHandle}
-              </a>
-            </p>
-            <p className="mt-3 text-xs">
-              © {BUSINESS.name}. {t.footer.rights}
-            </p>
-          </div>
+          <p className="mt-8 border-t border-border pt-6 text-xs text-muted-foreground">
+            © {BUSINESS.name}. {t.footer.rights}
+          </p>
         </div>
       </footer>
     </div>
