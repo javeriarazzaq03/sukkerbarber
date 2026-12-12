@@ -27,6 +27,7 @@ import interiorImg from "@/assets/sukker-interior.jpg.asset.json";
 import mirrorImg from "@/assets/sukker-mirror.jpg.asset.json";
 import storefrontImg from "@/assets/sukker-storefront.jpg.asset.json";
 import teamImg from "@/assets/sukker-team.jpg.asset.json";
+import { Reveal } from "@/components/Reveal";
 import { ShopMap } from "@/components/ShopMap";
 import { Button } from "@/components/ui/button";
 import { BUSINESS, DIRECTIONS_URL, REVIEWS_URL, whatsappLink } from "@/lib/business";
@@ -138,13 +139,13 @@ function SectionHeading({
   intro?: string;
 }) {
   return (
-    <div className="max-w-2xl">
+    <Reveal className="max-w-2xl">
       <Eyebrow>{eyebrow}</Eyebrow>
       <h2 className="mt-3 text-[1.75rem] leading-tight font-bold tracking-tight text-balance sm:text-4xl rtl:leading-snug rtl:tracking-normal">
         {title}
       </h2>
       {intro && <p className="mt-4 leading-7 text-muted-foreground">{intro}</p>}
-    </div>
+    </Reveal>
   );
 }
 
@@ -293,8 +294,8 @@ function Index() {
             className={`${WRAP} grid gap-12 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-16 lg:py-24`}
           >
             <div>
-              <Eyebrow>{t.hero.eyebrow}</Eyebrow>
-              <h1 className="mt-4 text-[2rem] leading-[1.15] font-bold tracking-tight text-balance sm:text-[2.75rem] lg:text-5xl rtl:leading-[1.4] rtl:tracking-normal">
+              <Eyebrow className="rise">{t.hero.eyebrow}</Eyebrow>
+              <h1 className="rise mt-4 [--rise-delay:90ms] text-[2rem] leading-[1.15] font-bold tracking-tight text-balance sm:text-[2.75rem] lg:text-5xl rtl:leading-[1.4] rtl:tracking-normal">
                 {headline}
                 {hook && (
                   <span className="text-gold mt-3 block w-fit text-xl leading-snug font-semibold tracking-normal sm:text-2xl">
@@ -302,12 +303,16 @@ function Index() {
                   </span>
                 )}
               </h1>
-              <p className="mt-5 max-w-xl leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+              <p className="rise mt-5 max-w-xl leading-7 text-muted-foreground [--rise-delay:180ms] sm:text-lg sm:leading-8">
                 {t.hero.sub}
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg" className="h-12 rounded-full px-7 text-base font-semibold">
+              <div className="rise mt-8 flex flex-col gap-3 [--rise-delay:270ms] sm:flex-row">
+                <Button
+                  asChild
+                  size="lg"
+                  className="h-12 rounded-full px-7 text-base font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-(--shadow-gold)"
+                >
                   <a href={bookUrl} target="_blank" rel="noreferrer">
                     <MessageCircle />
                     {t.book}
@@ -326,7 +331,7 @@ function Index() {
                 </Button>
               </div>
 
-              <ul className="mt-8 flex flex-col gap-3 border-t border-border pt-6 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+              <ul className="rise mt-8 flex flex-col gap-3 border-t [--rise-delay:360ms] border-border pt-6 text-sm sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
                 <li>
                   <a
                     href={REVIEWS_URL}
@@ -340,11 +345,16 @@ function Index() {
                   </a>
                 </li>
                 <li className="flex items-center gap-2 font-medium" data-testid="open-status">
-                  <span
-                    className={`size-2 shrink-0 rounded-full ${
-                      status && !status.isOpen ? "bg-destructive" : "bg-success"
-                    }`}
-                  />
+                  <span className="relative flex size-2 shrink-0">
+                    {(!status || status.isOpen) && (
+                      <span className="absolute inset-0 animate-ping rounded-full bg-success opacity-70 motion-reduce:hidden" />
+                    )}
+                    <span
+                      className={`relative size-2 rounded-full ${
+                        status && !status.isOpen ? "bg-destructive" : "bg-success"
+                      }`}
+                    />
+                  </span>
                   {statusLabel}
                 </li>
                 <li className="flex items-center gap-2 text-muted-foreground">
@@ -359,14 +369,22 @@ function Index() {
               className="mx-auto flex w-full max-w-sm items-center justify-center gap-4 lg:max-w-md lg:gap-5"
               dir="ltr"
             >
-              <Mirror src={interiorImg.url} alt={t.gallery.captions.interior} className="w-[29%]" />
+              <Mirror
+                src={interiorImg.url}
+                alt={t.gallery.captions.interior}
+                className="mirror-drift w-[29%] [--rise-delay:320ms]"
+              />
               <Mirror
                 src={mirrorImg.url}
                 alt={t.gallery.captions.mirror}
-                className="w-[42%]"
+                className="mirror-drift w-[42%] [--rise-delay:200ms]"
                 priority
               />
-              <Mirror src={teamImg.url} alt={t.gallery.captions.team} className="w-[29%]" />
+              <Mirror
+                src={teamImg.url}
+                alt={t.gallery.captions.team}
+                className="mirror-drift w-[29%] [--rise-delay:440ms]"
+              />
             </div>
           </div>
         </section>
@@ -381,8 +399,8 @@ function Index() {
             />
 
             <div className="mt-12 grid gap-x-10 gap-y-12 lg:grid-cols-3">
-              {SERVICE_GROUPS.map((group) => (
-                <div key={group.key}>
+              {SERVICE_GROUPS.map((group, i) => (
+                <Reveal key={group.key} delay={i * 110}>
                   <h3 className="border-b border-primary/40 pb-3 text-xs font-semibold tracking-[0.2em] text-primary uppercase rtl:text-sm rtl:tracking-normal">
                     {t.services.groups[group.key]}
                   </h3>
@@ -414,7 +432,7 @@ function Index() {
                       );
                     })}
                   </ul>
-                </div>
+                </Reveal>
               ))}
             </div>
           </div>
@@ -425,17 +443,19 @@ function Index() {
           <div
             className={`${WRAP} grid gap-10 py-16 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16 lg:py-24`}
           >
-            <div className="mx-auto w-full max-w-[200px] lg:max-w-[240px]">
+            <Reveal className="mx-auto w-full max-w-[200px] lg:max-w-[240px]">
               <Mirror src={teamImg.url} alt={t.gallery.captions.team} />
-            </div>
+            </Reveal>
             <div>
               <SectionHeading eyebrow={t.about.eyebrow} title={t.about.title} />
-              <p className="mt-5 max-w-2xl leading-7 text-muted-foreground">{t.about.body}</p>
+              <Reveal as="p" delay={80} className="mt-5 max-w-2xl leading-7 text-muted-foreground">
+                {t.about.body}
+              </Reveal>
               <ul className="mt-8 grid gap-x-8 gap-y-6 border-t border-border pt-8 sm:grid-cols-2">
                 {t.about.points.map((p, i) => {
                   const Icon = POINT_ICONS[i] ?? Scissors;
                   return (
-                    <li key={p.title} className="flex gap-4">
+                    <Reveal as="li" key={p.title} delay={(i % 2) * 90} className="flex gap-4">
                       <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary/40 text-primary">
                         <Icon className="size-[18px]" />
                       </span>
@@ -443,7 +463,7 @@ function Index() {
                         <p className="font-semibold">{p.title}</p>
                         <p className="mt-1 text-sm leading-6 text-muted-foreground">{p.text}</p>
                       </div>
-                    </li>
+                    </Reveal>
                   );
                 })}
               </ul>
@@ -456,23 +476,27 @@ function Index() {
           <div className={`${WRAP} py-16 lg:py-24`}>
             <SectionHeading eyebrow={t.gallery.eyebrow} title={t.gallery.title} />
             <ul className="-mx-5 mt-10 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 sm:scroll-px-8 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
-              {gallery.map((g) => (
-                <li
+              {gallery.map((g, i) => (
+                <Reveal
+                  as="li"
                   key={g.src}
+                  delay={i * 70}
                   className="w-[46%] max-w-[210px] shrink-0 snap-start sm:w-[30%] lg:w-auto lg:max-w-none"
                 >
-                  <figure>
-                    <img
-                      src={g.src}
-                      alt={g.caption}
-                      loading="lazy"
-                      className="aspect-[3/4] w-full rounded-xl border border-border object-cover"
-                    />
+                  <figure className="group">
+                    <div className="overflow-hidden rounded-xl border border-border">
+                      <img
+                        src={g.src}
+                        alt={g.caption}
+                        loading="lazy"
+                        className="aspect-[3/4] w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                      />
+                    </div>
                     <figcaption className="mt-3 text-sm text-muted-foreground">
                       {g.caption}
                     </figcaption>
                   </figure>
-                </li>
+                </Reveal>
               ))}
             </ul>
 
@@ -498,8 +522,13 @@ function Index() {
               </a>
             </div>
             <ul className="mt-8 gap-5 md:columns-2 lg:columns-3">
-              {REVIEWS.map((r) => (
-                <li key={r.name} className={`${CARD} mb-5 break-inside-avoid`}>
+              {REVIEWS.map((r, i) => (
+                <Reveal
+                  as="li"
+                  key={r.name}
+                  delay={(i % 3) * 80}
+                  className={`${CARD} mb-5 break-inside-avoid`}
+                >
                   <Quote className="size-5 text-primary" aria-hidden="true" />
                   <blockquote
                     dir="ltr"
@@ -516,7 +545,7 @@ function Index() {
                       {t.gallery.googleReview}
                     </span>
                   </p>
-                </li>
+                </Reveal>
               ))}
             </ul>
           </div>
@@ -526,7 +555,7 @@ function Index() {
         <section id="visit" className="border-t border-border">
           <div className={`${WRAP} py-16 lg:py-24`}>
             <SectionHeading eyebrow={t.visit.eyebrow} title={t.visit.title} />
-            <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+            <Reveal className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
               <div className="flex flex-col gap-6">
                 <ShopMap fallbackLabel={t.visit.mapFallback} className="min-h-[320px] flex-1" />
                 <div className={`${CARD} sm:flex sm:items-center sm:justify-between sm:gap-6`}>
@@ -622,9 +651,9 @@ function Index() {
                   </ul>
                 </div>
               </div>
-            </div>
+            </Reveal>
 
-            <div className={`${CARD} mt-6`}>
+            <Reveal className={`${CARD} mt-6`}>
               <Eyebrow>{t.visit.goodToKnow}</Eyebrow>
               <ul className="mt-4 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
                 {t.visit.amenities.map((a, i) => {
@@ -637,7 +666,7 @@ function Index() {
                   );
                 })}
               </ul>
-            </div>
+            </Reveal>
           </div>
         </section>
       </main>
