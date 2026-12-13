@@ -34,3 +34,4 @@ use the editor.
 - All visible copy lives in `src/lib/i18n.ts` with one entry per language; the language is the `lang` search param on `/`. Why: keeps the three languages in step and shareable by link.
 - The map loads Google Maps JavaScript in `src/components/ShopMap.tsx` from stored coordinates; never geocode on page view.
 - Scroll-in motion goes through `src/components/Reveal.tsx`, which hides only below-the-fold elements after mount; entrance keyframes live in `src/styles.css` behind `prefers-reduced-motion`. Why: server markup stays visible for crawlers and no-JS visitors.
+- Site photos are plain files in `public/images/` referenced by `/images/...` paths, not Lovable asset pointers. Why: the site is also published on Netlify from the GitHub repo, where `/__l5e/` URLs 404.

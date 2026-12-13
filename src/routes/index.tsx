@@ -29,11 +29,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import cutImg from "@/assets/sukker-cut.jpg.asset.json";
-import interiorImg from "@/assets/sukker-interior.jpg.asset.json";
-import mirrorImg from "@/assets/sukker-mirror.jpg.asset.json";
-import storefrontImg from "@/assets/sukker-storefront.jpg.asset.json";
-import teamImg from "@/assets/sukker-team.jpg.asset.json";
 import { Reveal } from "@/components/Reveal";
 import { ShopMap } from "@/components/ShopMap";
 import { Button } from "@/components/ui/button";
@@ -236,11 +231,11 @@ function Index() {
   ];
 
   const gallery = [
-    { src: mirrorImg.url, caption: t.gallery.captions.mirror },
-    { src: cutImg.url, caption: t.gallery.captions.cut },
-    { src: interiorImg.url, caption: t.gallery.captions.interior },
-    { src: teamImg.url, caption: t.gallery.captions.team },
-    { src: storefrontImg.url, caption: t.gallery.captions.storefront },
+    { src: "/images/sukker-mirror.jpg", caption: t.gallery.captions.mirror },
+    { src: "/images/sukker-cut.jpg", caption: t.gallery.captions.cut },
+    { src: "/images/sukker-interior.jpg", caption: t.gallery.captions.interior },
+    { src: "/images/sukker-team.jpg", caption: t.gallery.captions.team },
+    { src: "/images/sukker-storefront.jpg", caption: t.gallery.captions.storefront },
   ];
 
   return (
@@ -388,18 +383,18 @@ function Index() {
               dir="ltr"
             >
               <Mirror
-                src={interiorImg.url}
+                src="/images/sukker-interior.jpg"
                 alt={t.gallery.captions.interior}
                 className="mirror-drift w-[29%] [--rise-delay:320ms]"
               />
               <Mirror
-                src={mirrorImg.url}
+                src="/images/sukker-mirror.jpg"
                 alt={t.gallery.captions.mirror}
                 className="mirror-drift w-[42%] [--rise-delay:200ms]"
                 priority
               />
               <Mirror
-                src={teamImg.url}
+                src="/images/sukker-team.jpg"
                 alt={t.gallery.captions.team}
                 className="mirror-drift w-[29%] [--rise-delay:440ms]"
               />
@@ -473,7 +468,7 @@ function Index() {
                       {feature && (
                         <div className="relative order-first h-44 shrink-0 overflow-hidden sm:order-none sm:h-auto sm:w-[42%]">
                           <img
-                            src={cutImg.url}
+                            src="/images/sukker-cut.jpg"
                             alt={t.gallery.captions.cut}
                             loading="lazy"
                             className="absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
@@ -498,7 +493,7 @@ function Index() {
             className={`${WRAP} grid gap-10 py-16 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:items-center lg:gap-16 lg:py-24`}
           >
             <Reveal className="mx-auto w-full max-w-[200px] lg:max-w-[240px]">
-              <Mirror src={teamImg.url} alt={t.gallery.captions.team} />
+              <Mirror src="/images/sukker-team.jpg" alt={t.gallery.captions.team} />
             </Reveal>
             <div>
               <SectionHeading eyebrow={t.about.eyebrow} title={t.about.title} />
